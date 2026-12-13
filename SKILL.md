@@ -1,6 +1,6 @@
 ---
 name: odin-skill
-description: Structured, documented, token-efficient development workflow for any software project, shared by humans and AI. Use when starting a new project or feature ("buat aplikasi", "new project", "design first"), when resuming work in a project that has a numbered design/ folder ("lanjutkan", "resume", "continue"), or when the user asks for design docs, a progress board, or a step-by-step build process. Runs discovery, gets the design agreed, writes numbered .md files in design/, then builds in small verified, recorded steps.
+description: Structured, documented, token-efficient development workflow for any software project, shared by humans and AI. Use when starting a new project or feature ("buat aplikasi", "new project", "design first"), when resuming work in a project that has a numbered design/ folder ("lanjutkan", "resume", "continue"), or when the user asks for design docs, a progress board, a step-by-step build process, a structured folder layout for a new project, or to tidy the folders of an existing one. Runs discovery, gets the design agreed, writes numbered .md files in design/, then builds in small verified, recorded steps.
 license: Apache-2.0
 ---
 
@@ -17,9 +17,10 @@ Check the project root for `design/`:
 | Situation | Mode | Go to |
 |---|---|---|
 | `design/` exists with `03.progress.md` | **Resume** | §4, then §5 |
-| No `design/`, little or no code | **New** | §1 → §2 → §3 |
+| No `design/`, little or no code | **New** | §1 → §2 → §3 → §3b |
 | No `design/`, code already exists | **Adopt** | §1 (read the code first, ask only what code cannot tell) → §2 → §3 |
 | User asks to change an agreed design | **Change** | §6 |
+| User asks to tidy or move the folders of a project that already runs | **Restructure** | §6b |
 
 Never recreate or overwrite an existing `design/` folder. Talk to the user in their language; code, file names and commit messages may be English.
 
@@ -41,7 +42,7 @@ Ask short questions in small batches (max 4 per batch), each with a recommended 
 Present one compact proposal (aim ≤ 60 lines):
 
 - Summary (3 lines), architecture sketch (ASCII), stack with reasons
-- Folder layout, invariants, risks and how to reduce them
+- Folder layout (nearest profile in [references/layouts.md](references/layouts.md)), invariants, risks and how to reduce them
 - Phases as lettered milestones (A, B, C…) with 3–8 steps each; first phase = walking skeleton that builds and runs
 - Open questions, each with a recommended answer
 - The list of design files that will be created (§3)
@@ -83,6 +84,15 @@ Rules:
 - `01` is the only place a decision is stated; other docs link to it (`see 01 §4`, `D-012`) instead of copying.
 
 Then: create the folders from `04`, a root `README.md` that points to `design/`, a single check script (§5 stage 4–5), and initialise git if the user agreed. First commit: `A0: design agreed`.
+
+## 3b. Scaffold the folders (new projects, after §3)
+
+Create the folder tree from the layout agreed in §2, so every project starts structured and in the same way.
+
+1. Pick the nearest profile in [references/layouts.md](references/layouts.md) (`app`, `library`, `cli`, `web`, `content`, `agents-workspace`); change only what the proposal changed.
+2. Dry run: `python3 scripts/scaffold.py <profile> <project-dir> --name <name>`. Show the tree and wait for agreement.
+3. Apply with `--apply`. The script never overwrites a file and refuses a folder that already holds project files. In **Adopt** mode do not scaffold over existing code: add only the missing parts with `--adopt` if the user asks, or use Restructure (§6b) to move things.
+4. Paste the final tree into `04.project_structure.md` and record any non-default choice in `05`.
 
 ## 4. Resume (start of every session) — cheap reading
 
@@ -142,6 +152,10 @@ Stop → read the actual error → find the cause, do not guess → if not found
 ## 6. Changing an agreed design
 
 Propose the change (what, why, impact, alternatives) → wait for agreement → add `D-xxx` to `05` (mark the old one `Superseded by D-xxx`) → update the affected sections of `01` → fix any doc that now contradicts `01` → add or re-plan steps in `03`.
+
+## 6b. Restructure (tidy the folders of a project that already runs)
+
+A move is risky when anything runs on its own (scheduled jobs, services, queues). Follow [references/restructure.md](references/restructure.md): agree the move list → back up → inventory what is alive → find every reference, data files included → rehearse on a copy → cut over in a quiet window → verify one full cycle → remove the aliases. Never move a folder the user is editing. Record the work as a step in `03` and a decision `D-xxx` in `05`, and update `04`.
 
 ## 7. Truth rules (resolve conflicts the same way every time)
 

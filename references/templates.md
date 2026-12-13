@@ -193,7 +193,7 @@ Completed phases: <A (see 90.journal.md)>
 5. Files with IPs, PINs, tokens, or machine data go in `config/` and are git-ignored.
 
 ## 1. Folder tree
-<tree with one-line comments>
+<tree with one-line comments; start from a profile in layouts.md>
 
 ## 2. Architecture layers
 <diagram + responsibilities; what may depend on what>

@@ -25,8 +25,9 @@ Write the docs in the user's language. Replace `<…>`. Delete sections that do 
 
 ## 1. Goal and scope
 - Problem / users: <…>
-- Done means: <acceptance criteria>
-- Non-goals: <…>
+- Done means: every Must feature in [07.prd.md](07.prd.md) passes its acceptance criteria
+- Non-goals: see 07 §7
+- Requirements (features, acceptance criteria, scope) live in [07.prd.md](07.prd.md); this section only summarises.
 
 ## 2. Environment and hardware
 | Item | Value | Status |
@@ -66,6 +67,8 @@ Write the docs in the user's language. Replace `<…>`. Delete sections that do 
 | 04.project_structure.md | Folders and architecture | active |
 | 05.decisions.md | Decision log | active |
 | 06.dependencies.md | Third-party list | active |
+| 07.prd.md | Requirements (PRD) | active |
+| 10.data_model.md | Data model (ERD) | active <if data is stored> |
 
 Numbering bands: 00–09 core · 10–49 design detail · 50–69 guides · 70–89 reports · 90–99 history. Numbers never change.
 
@@ -131,6 +134,8 @@ Stop → read the error → find the cause → propose rollback to last commit (
 
 ## 9. Done checklist
 - [ ] Build clean · checks pass (grew with new logic) · smoke passes
+- [ ] Acceptance criteria of the served F-IDs (07) checked, or listed as human tests
+- [ ] Data model changed only by a migration, and 10 updated
 - [ ] Invariants hold · 03 updated · docs consistent with 01
 - [ ] 05/06 updated if needed · "not tested" written honestly · questions asked · commit made
 
@@ -171,9 +176,9 @@ None. <or: step ID · done so far · remaining · files touched>
 Completed phases: <A (see 90.journal.md)>
 
 ### <B. Phase name>
-| ID | Step | Status | Notes (what was tested, what was not) |
-|---|---|---|---|
-| B1 | <…> | ⬜ | |
+| ID | Step | Serves (07) | Status | Notes (what was tested, what was not) |
+|---|---|---|---|---|
+| B1 | <…> | <F1> | ⬜ | |
 ```
 
 ---
@@ -253,3 +258,110 @@ Completed phases: <A (see 90.journal.md)>
 | Date | What happened |
 |---|---|
 ```
+
+---
+
+## 07.prd.md  (guide: [prd.md](prd.md))
+
+```markdown
+# PRD — <Project>
+
+> Purpose: what we build, for whom, and why. Requirements live here; decisions live in [01.global_design.md](01.global_design.md).
+> Changes only through a change request (odin-skill §6): new version + a row in the change history.
+> Status: draft | agreed · Version: <v1.0> · Owner: <name> · Last verified: <YYYY-MM-DD>
+
+## 1. Background
+<the problem today, 2–5 lines>
+
+## 2. Goals and KPIs
+| KPI | Target | How and when it is measured |
+|---|---|---|
+
+## 3. Users
+| Role | Needs | Device / context |
+|---|---|---|
+
+## 4. Features
+F-IDs never change or get reused. A dropped feature keeps its row with status `dropped (vX.Y)`.
+
+| ID | User story | Acceptance criteria (pass/fail) | Priority (M/S/C/W) | Status |
+|---|---|---|---|---|
+| F1 | As a <role>, I want <action>, so that <benefit> | Given <…>, when <…>, then <…> | M | ⬜ |
+
+## 5. Main user flows
+1. <flow>: <step → step → step>
+
+## 6. Non-functional requirements
+| ID | Requirement | Target (number) |
+|---|---|---|
+| N1 | <page load> | <≤ 3 s on 4G> |
+
+## 7. Out of scope (this version)
+- <…>
+
+## 8. Assumptions, dependencies, risks
+| Type | Item | Plan |
+|---|---|---|
+
+## 9. Milestones
+| Milestone | Target date | Phases in 03 |
+|---|---|---|
+
+## 10. Change history
+| Version | Date | Change | Agreed by |
+|---|---|---|---|
+| v1.0 | <YYYY-MM-DD> | First agreed version | <name> |
+
+## 11. Agreement
+<name, role, date; for a client: signature or link to the written approval>
+```
+
+---
+
+## 10.data_model.md  (guide: [erd.md](erd.md); only if the project stores data)
+
+```markdown
+# Data Model (ERD) — <Project>
+
+> Purpose: what data is stored and how it relates, derived from [07.prd.md](07.prd.md). Decisions: [01.global_design.md](01.global_design.md).
+> Describes the code; if the schema or migrations differ, the code is right and this doc is updated.
+> Status: active · Level: conceptual | logical | physical · Database: <…> · Last verified: <YYYY-MM-DD>
+
+## 1. ERD
+~~~mermaid
+erDiagram
+    <table_a> ||--o{ <table_b> : <relation>
+    <table_a> {
+        int id PK
+        string <column>
+    }
+~~~
+
+## 2. Tables
+### <table>
+| Column | Type | Key / constraint | Note (allowed values, snapshot, …) |
+|---|---|---|---|
+| id | <…> | PK | |
+
+## 3. Relations
+| From | To | Cardinality | Built with |
+|---|---|---|---|
+| <customers> | <orders> | 1:N | <orders.customer_id FK> |
+
+## 4. Feature coverage (from 07)
+| F-ID | Tables / columns |
+|---|---|
+
+## 5. Project rules
+- <money as DECIMAL; soft delete; naming; snapshots>
+
+## 6. Migrations
+| Migration | Step ID | Date | Change | Rollback |
+|---|---|---|---|---|
+```
+
+---
+
+## 51.release_guide.md and 52.operations_guide.md
+
+Use the checklists of phases 7 and 8 in [lifecycle.md](lifecycle.md) as the outline, filled with this project's commands, hosts and contacts.

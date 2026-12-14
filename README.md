@@ -6,7 +6,9 @@ An [Agent Skill](https://agentskills.io/specification) for a structured, documen
 
 ## What it gives every project
 
-- The same document set in `design/`: `01.global_design` (source of truth), `02.workflow`, `03.progress`, `04.project_structure`, `05.decisions`, `06.dependencies`, plus optional area docs.
+- The same document set in `design/`: `01.global_design` (source of truth), `02.workflow`, `03.progress`, `04.project_structure`, `05.decisions`, `06.dependencies`, `07.prd` (requirements), plus optional area docs such as `10.data_model` (ERD).
+- **The whole project, start to finish** (v0.3): nine phases from discovery to handover (requirements, design, environment, implementation, testing, release, operations, closing), each with a checklist and a "done when", plus a glossary for beginners (`references/lifecycle.md`).
+- **PRD and ERD built in** (v0.3): how to write requirements as user stories with testable acceptance criteria (`references/prd.md`) and how to derive the data model from them (`references/erd.md`), with templates and an online-store example. Every feature is traceable from requirement to data, step and test.
 - Fixed numbering bands (`00–09` core, `10–49` design, `50–69` guides, `70–89` reports, `90–99` history), so numbers never change and links never break.
 - A seven-stage step loop with three test levels and an honest status legend (✅ 🟨 ⬜ ⛔ 🔄).
 - Clear rules for when the AI must stop and ask, and how conflicts between docs and code are resolved.
@@ -61,6 +63,8 @@ One real clone is kept (an existing one, else the first project-level agent list
 - Next session: "odin-skill: resume"
 - Structured folders for a new project: after the design is agreed, the skill proposes a profile and runs `python3 scripts/scaffold.py <profile> <dir> --name <name>` (dry run, then `--apply`). See `references/layouts.md`.
 - Tidy an existing project: "odin-skill: restructure the folders". It follows `references/restructure.md`.
+- Requirements and data model: "odin-skill: write the PRD" / "odin-skill: design the ERD". They follow `references/prd.md` and `references/erd.md`.
+- Where are we in the whole project: "odin-skill: what do we still need before release?". It checks `references/lifecycle.md`.
 
 ## Files
 
@@ -68,6 +72,9 @@ One real clone is kept (an existing one, else the first project-level agent list
 odin-skill/
 ├── SKILL.md                 # the workflow (loaded when the skill triggers)
 ├── references/templates.md  # doc templates (loaded only when writing design/)
+├── references/lifecycle.md  # nine phases, start to finish: checklists, traceability, glossary
+├── references/prd.md        # writing the PRD (requirements), with an example
+├── references/erd.md        # deriving the ERD (data model) from the PRD, with an example
 ├── references/layouts.md    # folder layout profiles (loaded when scaffolding)
 ├── references/restructure.md # how to move folders of a running project safely
 └── scripts/

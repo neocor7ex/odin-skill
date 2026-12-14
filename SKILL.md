@@ -1,6 +1,6 @@
 ---
 name: odin-skill
-description: Structured, documented, token-efficient development workflow for any software project, shared by humans and AI. Use when starting a new project or feature ("buat aplikasi", "new project", "design first"), when resuming work in a project that has a numbered design/ folder ("lanjutkan", "resume", "continue"), or when the user asks for design docs, a progress board, a step-by-step build process, a structured folder layout for a new project, or to tidy the folders of an existing one. Runs discovery, gets the design agreed, writes numbered .md files in design/, then builds in small verified, recorded steps.
+description: Structured, documented, token-efficient development workflow for any software project, shared by humans and AI. Use when starting a new project or feature ("buat aplikasi", "new project", "design first"), when resuming work in a project that has a numbered design/ folder ("lanjutkan", "resume", "continue"), or when the user asks for design docs, a progress board, a step-by-step build process, a structured folder layout for a new project, or to tidy the folders of an existing one. Also use when the user asks for a PRD (requirements), an ERD (data model), or what a professional software project needs from start to finish (requirements, design, environment, testing, release, operations, handover). Runs discovery, gets the design agreed, writes numbered .md files in design/, then builds in small verified, recorded steps.
 license: Apache-2.0
 ---
 
@@ -24,6 +24,24 @@ Check the project root for `design/`:
 
 Never recreate or overwrite an existing `design/` folder. Talk to the user in their language; code, file names and commit messages may be English.
 
+## 0b. The whole project, start to finish
+
+Every project passes nine phases, whether it is a personal tool or a client system. [references/lifecycle.md](references/lifecycle.md) holds the checklist and "done when" of each phase, the traceability rule, and a glossary for beginners. Read only the phase you are in.
+
+| # | Phase | Where in this skill | Main output |
+|---|---|---|---|
+| 1 | Initiation and discovery | §1 | Goal, KPIs, stakeholders, scope, budget, legal, risks (chat only) |
+| 2 | Requirements | §1 → §3 | `07.prd.md`, the PRD ([references/prd.md](references/prd.md)) |
+| 3 | Design | §2 → §3 | `01`, `04`, `05`, `10.data_model.md` with the ERD ([references/erd.md](references/erd.md)), API, UI |
+| 4 | Working environment | §3, §3b | Repo, folders, check script, CI, environments, `02`, `06` |
+| 5 | Implementation | §5 | Steps in `03`, each serving F-IDs of `07` |
+| 6 | Testing | §5 stage 5 | Automated, smoke and human tests; UAT from the acceptance criteria in `07` |
+| 7 | Release | Last phase in `03` | `51.release_guide.md`: go-live, migration, rollback |
+| 8 | Operations | After release | `52.operations_guide.md`: monitoring, backups, incidents |
+| 9 | Closing and handover | Final phase in `03` | Handover package, signed acceptance, retrospective |
+
+Scale the paperwork to the project (a one-page PRD and a logical ERD for a small tool), but never skip a phase: shrink it. Every Must feature must be traceable PRD → ERD → step → test.
+
 ## 1. Discovery (chat only, write no files)
 
 Ask short questions in small batches (max 4 per batch), each with a recommended default. Skip what the user or the code already answered. Cover:
@@ -37,13 +55,17 @@ Ask short questions in small batches (max 4 per batch), each with a recommended 
 7. Invariants: rules that must never break (e.g. "on any failure the result is NG/rejected, never silently OK", "old files must keep loading").
 8. Way of working: test levels available, who does human testing, git (local only or remote), doc language.
 
+Discovery also gathers the PRD content (phase 2): users, KPIs, features as user stories with acceptance criteria, MoSCoW priorities, non-functional targets with numbers, assumptions and risks. Propose a feature list from the goal and let the user cross items out. How to ask and what a good answer looks like: [references/prd.md](references/prd.md). For a client project add stakeholders, budget, timeline and legal (contract, code ownership, data-protection law).
+
 ## 2. Design proposal (chat only)
 
-Present one compact proposal (aim ≤ 60 lines):
+Present one compact proposal (aim ≤ 80 lines):
 
 - Summary (3 lines), architecture sketch (ASCII), stack with reasons
+- Features `F1…` with MoSCoW priority and their key acceptance criterion (the full PRD is written in §3)
+- Data model, if the project stores data: conceptual ERD (entities and relations, ASCII or Mermaid) per [references/erd.md](references/erd.md)
 - Folder layout (nearest profile in [references/layouts.md](references/layouts.md)), invariants, risks and how to reduce them
-- Phases as lettered milestones (A, B, C…) with 3–8 steps each; first phase = walking skeleton that builds and runs
+- Phases as lettered milestones (A, B, C…) with 3–8 steps each; first phase = walking skeleton that builds and runs; last phases = Release, and Handover for a client ([references/lifecycle.md](references/lifecycle.md) phases 7–9)
 - Open questions, each with a recommended answer
 - The list of design files that will be created (§3)
 
@@ -73,15 +95,18 @@ Core files (always):
 | `04.project_structure.md` | Folder rules, architecture layers, runtime flow |
 | `05.decisions.md` | Decision log `D-001…`: what, why, status (the "why" lives here, the "what" in 01) |
 | `06.dependencies.md` | Third-party: name, version, license, location (if the project has dependencies) |
+| `07.prd.md` | **Requirements (PRD)**: goal, KPIs, users, features `F-xx` with acceptance criteria, non-functional, out of scope, change history ([references/prd.md](references/prd.md)) |
 
-Optional files: create only what the project needs, e.g. `10.data_model.md`, `11.api_contract.md`, `12.ui_design.md`, `13.ui_structure.md`, `14.<module>_design.md`, `50.build_guide.md`, `70.<topic>_report.md`, `90.journal.md`.
+Optional files: create only what the project needs, e.g. `10.data_model.md` (the ERD; **required when the project stores data**, see [references/erd.md](references/erd.md)), `11.api_contract.md`, `12.ui_design.md`, `13.ui_structure.md`, `14.<module>_design.md`, `50.build_guide.md`, `51.release_guide.md`, `52.operations_guide.md`, `70.<topic>_report.md`, `90.journal.md`.
 
 Rules:
 - Name: `NN.lower_snake_case.md`. A number, once given, never changes (links stay valid). New doc → next free number in its band.
 - A doc that becomes obsolete is not moved or renamed: set its header `Status: historical` and update the map in `01`.
 - Supporting files (scripts, images, raw data) go in `design/<NN>_<topic>/`.
 - Every doc starts with the header block from the templates (purpose, truth rule, last verified).
-- `01` is the only place a decision is stated; other docs link to it (`see 01 §4`, `D-012`) instead of copying.
+- `01` is the only place a decision is stated; other docs link to it (`see 01 §4`, `D-012`) instead of copying. Likewise `07` is the only place a requirement is stated; `01` §1 summarises and links to it.
+- **Adopt** mode: rebuild `07` from what the code does and `10` from the schema or migrations; mark items **[Proposed]** until the user confirms.
+- A project started before `07` existed in this skill keeps working without it: offer it once when a scope question comes up, never create it silently.
 
 Then: create the folders from `04`, a root `README.md` that points to `design/`, a single check script (§5 stage 4–5), and initialise git if the user agreed. First commit: `A0: design agreed`.
 
@@ -101,22 +126,23 @@ Read in this order, and stop as soon as you know enough:
 1. `design/03.progress.md` → sections "Next step", "In progress", "Pending confirmation".
 2. `design/02.workflow.md` → only "Commands" and "When to ask" (if not already known this session).
 3. `design/01.global_design.md` → list headings (`grep -n '^#' …`), read only sections the step touches.
-4. Band `10–49` docs only for the area being changed. Never read `90–99` unless asked.
+4. `design/07.prd.md` → only the rows of the F-IDs the step serves.
+5. Band `10–49` docs only for the area being changed (`10` when the step touches stored data). Never read `90–99` unless asked.
 
 If "In progress" is not empty, finish or cleanly roll back that step first. Then tell the user in ≤ 5 lines where things stand and what you will do next; start once the next step is clear and needs no decision.
 
 ## 5. The step loop (seven stages, same for humans and AI)
 
-A **step** = one verifiable outcome, with an ID from the progress board (`C1`, `E4b`). If a step needs more than ~1 hour of work or touches more than ~5 files, split it.
+A **step** = one verifiable outcome, with an ID from the progress board (`C1`, `E4b`) and the F-ID(s) of `07` it serves (none for pure set-up steps). If a step needs more than ~1 hour of work or touches more than ~5 files, split it.
 
 | # | Stage | What to do |
 |---|---|---|
 | 1 | **Read** | §4. Know where we are and which rules apply |
-| 2 | **Plan** | 3–5 lines: what changes, which files, how it will be tested. Set the step to 🔄 and fill "In progress" in `03` |
+| 2 | **Plan** | 3–5 lines: what changes, which F-IDs it serves, which files, how it will be tested. Set the step to 🔄 and fill "In progress" in `03` |
 | 3 | **Implement** | Change only what the step needs. No drive-by refactors; note them as new steps instead |
 | 4 | **Build** | Must be clean per project policy (default: 0 errors, 0 warnings) |
-| 5 | **Test** | Run the one check script (e.g. `scripts/check_all.sh`), then smoke test, then list the human tests needed (see below) |
-| 6 | **Record** | Update `03` (status, what was tested, what was not), affected docs, `05` if a decision was taken, `06` if a dependency was added. Clear "In progress". Commit: `<ID>: <summary>` |
+| 5 | **Test** | Run the one check script (e.g. `scripts/check_all.sh`), then smoke test, then list the human tests needed (see below). The acceptance criteria of the served F-IDs are test cases |
+| 6 | **Record** | Update `03` (status, what was tested, what was not), affected docs, `05` if a decision was taken, `06` if a dependency was added, `10` and its migration table if stored data changed (only ever through a migration), the feature status in `07` when all its steps are ✅. Clear "In progress". Commit: `<ID>: <summary>` |
 | 7 | **Report** | ≤ 15 lines: done, not tested, decisions needed. End with the compact "Pending confirmation" list (ID + one line + status). Wait if there is a question |
 
 ### Test levels
@@ -144,6 +170,8 @@ Stop → read the actual error → find the cause, do not guess → if not found
 
 ### Done checklist (every step)
 - [ ] Build clean · automated checks pass (and grew if logic was added) · smoke test passes
+- [ ] Acceptance criteria of the served F-IDs checked, or listed as human tests
+- [ ] Data model changed only by a migration, and `10` updated
 - [ ] Project invariants from `01` still hold
 - [ ] `03` updated, "In progress" cleared · affected docs updated and consistent with `01`
 - [ ] New dependency recorded in `06` · decision recorded in `05`
@@ -153,14 +181,16 @@ Stop → read the actual error → find the cause, do not guess → if not found
 
 Propose the change (what, why, impact, alternatives) → wait for agreement → add `D-xxx` to `05` (mark the old one `Superseded by D-xxx`) → update the affected sections of `01` → fix any doc that now contradicts `01` → add or re-plan steps in `03`.
 
+A **scope change** (change request: a feature added, changed or dropped) also: bumps the version of `07` with a row in its change history, checks the impact on `10` (a new migration if stored data changes), and re-estimates the remaining steps. Get explicit agreement (for a client: in writing) before building it.
+
 ## 6b. Restructure (tidy the folders of a project that already runs)
 
 A move is risky when anything runs on its own (scheduled jobs, services, queues). Follow [references/restructure.md](references/restructure.md): agree the move list → back up → inventory what is alive → find every reference, data files included → rehearse on a copy → cut over in a quiet window → verify one full cycle → remove the aliases. Never move a folder the user is editing. Record the work as a step in `03` and a decision `D-xxx` in `05`, and update `04`.
 
 ## 7. Truth rules (resolve conflicts the same way every time)
 
-1. **Decisions and requirements:** `01.global_design.md` wins over every other doc. A conflicting doc is fixed.
-2. **Description of current implementation** (structure, UI sizes, data model): the **code** wins; update the doc to match.
+1. **Decisions:** `01.global_design.md` wins over every other doc. **Requirements** (features, acceptance criteria, scope): `07.prd.md` wins. A conflicting doc is fixed.
+2. **Description of current implementation** (structure, UI sizes, data model in `10`): the **code** wins; update the doc to match.
 3. **Code contradicts a decision in `01`:** that is a bug or an unrecorded change. Mark it **[Code drift]** in `01`, add a step or ask the user. Do not silently change either.
 4. Status of work lives only in `03`. The "why" of decisions lives only in `05`.
 
